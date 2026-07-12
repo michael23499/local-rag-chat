@@ -1,0 +1,21 @@
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+
+# Datos locales (corpus y base vectorial)
+documentos/*
+!documentos/.gitkeep
+chroma_db/
+
+# Secretos y config local
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+
+# Copia local de los scripts originales del aprendizaje
+.old/

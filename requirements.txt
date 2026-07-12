@@ -1,0 +1,18 @@
+# Núcleo RAG
+langchain-core==1.4.2
+langchain-text-splitters==1.1.2
+langchain-huggingface==1.2.2
+langchain-chroma==1.1.0
+langchain-ollama==1.1.0
+chromadb==1.5.9
+sentence-transformers==5.5.1
+
+# Loaders (PDF y web)
+pypdf==6.13.1
+requests==2.34.2
+beautifulsoup4==4.15.0
+playwright==1.60.0
+html2text==2025.4.15
+
+# Interfaz web
+streamlit==1.58.0
