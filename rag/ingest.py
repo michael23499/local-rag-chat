@@ -10,7 +10,6 @@ import argparse
 import shutil
 import sys
 
-import html2text
 import requests
 from bs4 import BeautifulSoup
 from langchain_chroma import Chroma
@@ -42,13 +41,6 @@ def cargar_pdfs():
     return documentos
 
 
-def _html_a_texto(html):
-    conversor = html2text.HTML2Text()
-    conversor.ignore_links = True
-    conversor.ignore_images = True
-    return conversor.handle(html)
-
-
 def cargar_web_simple(url):
     """Descarga el HTML servido y extrae su texto (suficiente para webs estáticas)."""
     respuesta = requests.get(url, headers={"User-Agent": config.USER_AGENT}, timeout=30)
@@ -61,6 +53,8 @@ def cargar_web_js(url):
     """Renderiza la web en un Chromium headless (Playwright) y extrae el texto final.
 
     Necesario para SPAs: su HTML servido es un cascarón vacío hasta que corre el JS.
+    Se usa innerText del navegador (no el HTML crudo): respeta el layout visual,
+    así los textos de elementos adyacentes no quedan pegados sin separador.
     Requiere haber ejecutado antes: playwright install chromium
     """
     from playwright.sync_api import sync_playwright
@@ -69,9 +63,20 @@ def cargar_web_js(url):
         navegador = pw.chromium.launch()
         pagina = navegador.new_page(user_agent=config.USER_AGENT)
         pagina.goto(url, wait_until="networkidle")
-        html = pagina.content()
+        # Los menús de navegación solo meten ruido en el corpus
+        pagina.evaluate("document.querySelectorAll('nav').forEach((n) => n.remove())")
+        # innerText omite las secciones con content-visibility:auto que estén
+        # fuera del viewport (optimización común en SPAs): forzar su renderizado
+        # para capturar la página completa.
+        pagina.evaluate(
+            "document.querySelectorAll('*').forEach((el) => {"
+            "  if (getComputedStyle(el).contentVisibility === 'auto')"
+            "    el.style.contentVisibility = 'visible';"
+            "})"
+        )
+        texto = pagina.inner_text("body")
         navegador.close()
-    return Document(page_content=_html_a_texto(html), metadata={"source": url})
+    return Document(page_content=texto, metadata={"source": url})
 
 
 def cargar_webs(urls, renderizar_js=False):

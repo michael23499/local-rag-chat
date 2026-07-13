@@ -46,7 +46,7 @@ if pregunta:
 
     # Cada fragmento recuperado se muestra como desplegable: al abrirlo se ve
     # el texto exacto que justificó la respuesta.
-    st.subheader("📚 Fuentes (los fragmentos usados)")
+    st.subheader("📚 Fuentes consultadas")
     for i, d in enumerate(docs, start=1):
         fuente = d.metadata.get("source", "?")
         pagina = d.metadata.get("page")
